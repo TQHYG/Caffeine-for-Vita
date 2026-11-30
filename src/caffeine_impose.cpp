@@ -129,21 +129,10 @@ CaffeineImpose::CaffeineImpose(paf::Plugin* plugin, paf::ui::Widget* impose_root
     bool anchor_is_sep = false;
     paf::ui::Widget* anchor = find_psvshell_anchor(box_, &anchor_is_sep);
 
-    // Create an upper separator only when the slot right before our target position does not
-    // already end with a separator plane.
-    if (anchor != NULL) {
-        const int32_t anchor_idx = child_index(box_, anchor);
-        paf::ui::Widget* before_anchor = (anchor_idx > 0) ? box_->GetChild(anchor_idx - 1) : NULL;
-        if (anchor_idx > 0 && !is_separator_widget(before_anchor)) {
-            top_separator_ = create_separator();
-        }
-    } else {
-        const int32_t count = box_->GetChildrenNum();
-        paf::ui::Widget* last = (count > 0) ? box_->GetChild(count - 1) : NULL;
-        if (count > 0 && !is_separator_widget(last)) {
-            top_separator_ = create_separator();
-        }
-    }
+    // Always create our own leading separator right before our row, matching PSVshellPlus.
+    // Built-in Quick Menu rows (e.g. party chat priority) have no trailing visible separator, and
+    // any hidden trailing separator node in the system box must not suppress ours.
+    top_separator_ = create_separator();
 
     paf::Plugin::TemplateOpenParam template_param;
     plugin_->TemplateOpen(box_, paf::IDParam(kTemplateId), template_param);

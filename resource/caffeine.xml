@@ -10,11 +10,12 @@
       with `anchor="1, 4" pos="0, 0"`, vertically aligned with Sony's Brightness/Music/Mic icons,
       vitaQmBTLite, and PSVshellPlus;
     - the title uses `align="1, 0" adjust="2, 2" anchor="1, 4" pos="44, 0"`;
-    - the right-side controls use negative X offsets from the right anchor (`anchor="2, 4"`) with
-      fixed coordinates so `<` and `>` never shift when the status text changes:
-        * `<` button: right edge at 728 - 224 = 504  -> [456, 504]
-        * status text: centered at 728 - 144 = 584, fixed width 150 -> [509, 659]
-        * `>` button: right edge at 728 - 16 = 712   -> [664, 712]
+    - the right-side controls use fixed coordinates from the right anchor (`anchor="2, 4"`, group
+      right edge at x = 844 on 960px screen) so `>` aligns with the system checkbox above (x = 851)
+      and `<` / `>` never shift when the status text changes:
+        * `<` button: right edge at 844 - 201 = 643  -> [595, 643]
+        * status text: centered at 844 - 121 = 723, fixed width 150 -> [648, 798]
+        * `>` button: right edge at 844 + 7 = 851    -> [803, 851]
     - the separator line is created at runtime from impose_plugin (see src/caffeine_impose.cpp).
 
   Widget ids here must match the constants in src/caffeine_impose.cpp.
@@ -36,15 +37,15 @@
                 </text>
 
                 <button style="_common_default_style_button" id="caffeine_btn_prev">
-                    <layout_hint align="2, 0" size="48, 48" anchor="2, 4" pos="-224, 0"/>
+                    <layout_hint align="2, 0" size="48, 48" anchor="2, 4" pos="-201, 0"/>
                 </button>
 
                 <text style="style_status" id="caffeine_status">
-                    <layout_hint align="0, 0" adjust="0, 2" anchor="2, 4" pos="-144, 0" size="150, 0"/>
+                    <layout_hint align="0, 0" adjust="0, 2" anchor="2, 4" pos="-121, 0" size="150, 0"/>
                 </text>
 
                 <button style="_common_default_style_button" id="caffeine_btn_next">
-                    <layout_hint align="2, 0" size="48, 48" anchor="2, 4" pos="-16, 0"/>
+                    <layout_hint align="2, 0" size="48, 48" anchor="2, 4" pos="7, 0"/>
                 </button>
             </group>
         </template>

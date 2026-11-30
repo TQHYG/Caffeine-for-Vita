@@ -19,7 +19,7 @@ runs:
 
     - name: Restore vitasdk cache
       id: cache-vitasdk
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v5
       with:
         path: ${{ inputs.vitasdk-path }}
         key: vitasdk-${{ runner.os }}-${{ hashFiles('.github/actions/vitasdk/**') }}
@@ -39,7 +39,7 @@ runs:
 
     - name: Save vitasdk cache
       if: steps.cache-vitasdk.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v5
       with:
         path: ${{ inputs.vitasdk-path }}
         key: ${{ steps.cache-vitasdk.outputs.cache-primary-key }}

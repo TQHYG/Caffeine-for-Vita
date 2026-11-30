@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install host build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential cmake patch python3
+
+      - name: Restore psp2cxml-tool cache
+        uses: actions/cache@v5
+        with:
+          path: build-tools
+          key: psp2cxml-${{ runner.os }}-${{ hashFiles('tools/build_rco.sh') }}
+
+      - name: Build caffeine.rco
+        run: bash tools/build_rco.sh
+
+      - name: Install Vita SDK
+        uses: ./.github/actions/vitasdk
+        timeout-minutes: 8
+
+      - name: Restore ScePaf build cache
+        uses: actions/cache@v5
+        with:
+          path: build/_deps
+          key: paf-${{ runner.os }}-${{ hashFiles('third_party/paf/**') }}
+
+      - name: Configure and build caffeine.suprx
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel "$(nproc)"
+          ls -la build/caffeine.suprx build/caffeine.rco
+
+      - name: Attach assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" build/caffeine.suprx build/caffeine.rco --clobber
+          else
+            gh release create "$TAG" build/caffeine.suprx build/caffeine.rco \
+              --title "Caffeine for Vita $TAG" \
+              --generate-notes
+          fi

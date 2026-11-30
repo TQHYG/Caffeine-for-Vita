@@ -61,7 +61,7 @@
         </style_text>
 
         <style_text textobj="status_obj" id="style_status">
-            <textobj font_size="22" bold="1" max_line_count="1" align_x="0" align_y="0" text_align="0"
+            <textobj font_size="22" bold="1" max_line_count="1" align_x="1" align_y="1" text_align="1"
                      condense_x="1" ellipsis="1" color="1,1,1,1" id="status_obj"/>
         </style_text>
     </styletable>

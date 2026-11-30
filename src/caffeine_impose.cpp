@@ -11,6 +11,7 @@ namespace {
 
 /** System separator plane, matching Sony's impose_plugin.xml and PSVshellPlus. */
 const uint32_t kSeparatorNameId = 0x7AC075F7U;
+const uint32_t kNetworkSeparatorNameId = 0xB97D057CU;
 const uint32_t kSeparatorStyleId = 0x26C7781EU;
 const float kSeparatorWidth = 835.0F;
 const float kSeparatorHeight = 20.0F;
@@ -45,33 +46,19 @@ int32_t child_index(paf::ui::Widget* parent, paf::ui::Widget* widget) {
     return -1;
 }
 
-bool type_contains(paf::ui::Widget* widget, const char* needle) {
-    if (widget == NULL || needle == NULL) {
-        return false;
-    }
-    const char* type = widget->GetTypeName();
-    if (type == NULL) {
-        return false;
-    }
-    for (const char* h = type; *h != '\0'; h++) {
-        const char* p = h;
-        const char* n = needle;
-        while (*p != '\0' && *n != '\0' && *p == *n) {
-            p++;
-            n++;
-        }
-        if (*n == '\0') {
-            return true;
-        }
-    }
-    return false;
-}
-
 /**
- * In Sony's Quick Menu box (0x0EE0C8AF), content sections are `group` widgets while direct `plane`
- * children are ruled horizontal separators (835x20).
+ * Identify actual Quick Menu horizontal separator lines (835x20) by their exact widget IDs.
+ *
+ * Some built-in Quick Menu rows (such as the party-chat priority toggle) are themselves `plane`
+ * containers, so matching by type name alone would falsely suppress our upper separator.
  */
-bool is_separator_widget(paf::ui::Widget* widget) { return type_contains(widget, "plane"); }
+bool is_separator_widget(paf::ui::Widget* widget) {
+    if (widget == NULL) {
+        return false;
+    }
+    const uint32_t id = widget->GetName().GetIDHash();
+    return id == kSeparatorNameId || id == kNetworkSeparatorNameId;
+}
 
 paf::ui::Widget* top_level_child(paf::ui::Widget* container, paf::ui::Widget* descendant, int depth) {
     if (container == NULL || descendant == NULL || depth > 8) {

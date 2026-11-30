@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Caffeine single-row block injected into the PS Vita Quick Menu.
+
+  Layout and materials follow Sony's impose_plugin.xml, GrapheneCt/PSVshellPlus, and
+  TQHYG/vitaQmBTLite:
+
+    - the row is a `group` with layout_hint size="728, 70, 0";
+    - the coffee cup icon is an 80x80 `plane` with scale_mode_x/y="1" (SCALE_SURFACE), anchored
+      with `anchor="1, 4" pos="0, 0"`, vertically aligned with Sony's Brightness/Music/Mic icons,
+      vitaQmBTLite, and PSVshellPlus;
+    - the title uses `align="1, 0" adjust="2, 2" anchor="1, 4" pos="44, 0"`;
+    - the right-side controls use fixed coordinates from the right anchor (`anchor="2, 4"`, group
+      right edge at x = 844 on 960px screen) so `>` aligns with the system checkbox above (x = 851)
+      and `<` / `>` never shift when the status text changes:
+        * `<` button: right edge at 844 - 201 = 643  -> [595, 643]
+        * status text: centered at 844 - 121 = 723, fixed width 150 -> [648, 798]
+        * `>` button: right edge at 844 + 7 = 851    -> [803, 851]
+    - the separator line is created at runtime from impose_plugin (see src/caffeine_impose.cpp).
+
+  Widget ids here must match the constants in src/caffeine_impose.cpp.
+-->
+<resource version="0.1" type="normal" id="caffeine_ui">
+    <pagetable/>
+
+    <templatetable>
+        <template fast_open="1" id="caffeine_template">
+            <group id="caffeine_row">
+                <layout_hint size="728, 70, 0"/>
+
+                <plane style="style_icon" texture="texture_caffeine">
+                    <layout_hint anchor="1, 4" pos="0, 0"/>
+                </plane>
+
+                <text style="style_title" id="caffeine_title">
+                    <layout_hint align="1, 0" adjust="2, 2" anchor="1, 4" pos="44, 0"/>
+                </text>
+
+                <button style="_common_default_style_button" id="caffeine_btn_prev">
+                    <layout_hint align="2, 0" size="48, 48" anchor="2, 4" pos="-201, 0"/>
+                </button>
+
+                <text style="style_status" id="caffeine_status">
+                    <layout_hint align="0, 0" adjust="0, 2" anchor="2, 4" pos="-121, 0" size="150, 0"/>
+                </text>
+
+                <button style="_common_default_style_button" id="caffeine_btn_next">
+                    <layout_hint align="2, 0" size="48, 48" anchor="2, 4" pos="7, 0"/>
+                </button>
+            </group>
+        </template>
+    </templatetable>
+
+    <styletable>
+        <style_plane color="1,1,1,1" planeobj="icon_obj" id="style_icon">
+            <planeobj scale_mode_x="1" scale_mode_y="1" id="icon_obj"/>
+        </style_plane>
+
+        <style_text textobj="title_obj" id="style_title">
+            <textobj font_size="24" bold="1" max_line_count="1" align_x="0" align_y="0" text_align="0"
+                     color="1,1,1,1" id="title_obj"/>
+        </style_text>
+
+        <style_text textobj="status_obj" id="style_status">
+            <textobj font_size="22" bold="1" max_line_count="1" align_x="1" align_y="1" text_align="1"
+                     condense_x="1" ellipsis="1" color="1,1,1,1" id="status_obj"/>
+        </style_text>
+    </styletable>
+
+    <stringtable/>
+
+    <texturetable>
+        <texture src="texture/caffeine.png" id="texture_caffeine" type="texture/png"/>
+    </texturetable>
+</resource>

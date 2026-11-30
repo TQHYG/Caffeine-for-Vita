@@ -1,0 +1,49 @@
+name: Install Vita SDK
+description: Install the Vita SDK and cache it across workflow runs.
+
+inputs:
+  vitasdk-path:
+    description: Destination directory where the Vita SDK will be installed.
+    required: false
+    default: ${{ runner.tool_cache }}/vitasdk
+
+runs:
+  using: composite
+  steps:
+    - name: Add persistent VITASDK to ENV and PATH
+      shell: bash
+      run: |
+        set -euxo pipefail
+        echo "VITASDK=${{ inputs.vitasdk-path }}" >> "$GITHUB_ENV"
+        echo "${{ inputs.vitasdk-path }}/bin" >> "$GITHUB_PATH"
+
+    - name: Restore vitasdk cache
+      id: cache-vitasdk
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ inputs.vitasdk-path }}
+        key: vitasdk-${{ runner.os }}-${{ hashFiles('.github/actions/vitasdk/**') }}
+
+    - name: Install the Vita SDK
+      if: steps.cache-vitasdk.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        TOKEN: ${{ github.token }}
+      run: |
+        set -euxo pipefail
+        git -C "$RUNNER_TEMP" clone --depth 1 "https://github.com/vitasdk/vdpm"
+        cd "$RUNNER_TEMP/vdpm"
+        bash -exo pipefail ./bootstrap-vitasdk.sh
+        bash -exo pipefail ./install-all.sh
+        cd .. && rm -rf vdpm
+
+    - name: Save vitasdk cache
+      if: steps.cache-vitasdk.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ inputs.vitasdk-path }}
+        key: ${{ steps.cache-vitasdk.outputs.cache-primary-key }}
+
+    - name: Validate Vita SDK
+      shell: bash
+      run: '"$VITASDK/bin/arm-vita-eabi-gcc" --version'

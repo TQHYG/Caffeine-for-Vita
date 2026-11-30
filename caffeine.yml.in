@@ -1,10 +1,8 @@
 Caffeine:
   attributes: 0
-  process_image: false
-  imagemodule: false
   version:
-    major: 1
-    minor: 1
+    major: @PROJECT_VERSION_MAJOR@
+    minor: @PROJECT_VERSION_MINOR@
   main:
     start: module_start
     stop: module_stop

@@ -1,9 +1,8 @@
-/build/
-/out/
-/dist/
-/reference/
-INSTALL.txt
-*.vpk
-*.suprx
-*.velf
+build/
+build-*/
+build-tools/
 *.elf
+*.velf
+*.o
+*.a
+.DS_Store

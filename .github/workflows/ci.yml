@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install host build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential cmake patch python3
+
+      - name: Restore psp2cxml-tool cache
+        uses: actions/cache@v4
+        with:
+          path: build-tools
+          key: psp2cxml-${{ runner.os }}-${{ hashFiles('tools/build_rco.sh') }}
+
+      - name: Build caffeine.rco
+        run: bash tools/build_rco.sh
+
+      - name: Install Vita SDK
+        uses: ./.github/actions/vitasdk
+        timeout-minutes: 8
+
+      - name: Restore ScePaf build cache
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: paf-${{ runner.os }}-${{ hashFiles('third_party/paf/**') }}
+
+      - name: Configure and build caffeine.suprx
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel "$(nproc)"
+          ls -la build/caffeine.suprx build/caffeine.rco
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: caffeine-for-vita
+          path: |
+            build/caffeine.suprx
+            build/caffeine.rco
+          if-no-files-found: error
